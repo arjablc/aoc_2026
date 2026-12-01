@@ -1,8 +1,10 @@
 package main
 
 import (
+	"bufio"
 	"cmp"
 	"fmt"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -13,7 +15,7 @@ type Entry struct {
 	Value int
 }
 
-func main() {
+func memInput() []string {
 	input := `
 57
 57
@@ -37,13 +39,27 @@ func main() {
 43
 76
 `
-
-	//parse the input to get each number line by line
 	ids := strings.Split(input, "\n")
-	// init a hashmap
-	foundHash := make(map[int]int)
+	return ids
+}
 
-	for _, id := range ids {
+func main() {
+
+	file, err := os.Open("input.txt")
+
+	if err != nil {
+		os.Exit(1)
+	}
+	defer file.Close()
+
+	scanner := bufio.NewScanner(file)
+
+	foundHash := make(map[int]int)
+	for scanner.Scan() {
+		id := scanner.Text()
+
+		id = strings.TrimRight(id, "\r\n")
+
 		numID, err := strconv.Atoi(id)
 		if err != nil {
 			fmt.Errorf("Error num conversion", err)
@@ -56,7 +72,6 @@ func main() {
 		}
 
 	}
-
 	entries := make([]Entry, 0, len(foundHash))
 	for k, v := range foundHash {
 		entries = append(entries, Entry{Key: k, Value: v})
@@ -65,7 +80,7 @@ func main() {
 	slices.SortFunc(entries, func(a, b Entry) int {
 		return cmp.Compare(b.Value, a.Value)
 	})
-	highest := entries[:3]
+	highest := entries[len(entries)-3:]
 
 	prod := 1
 	for _, entry := range highest {
