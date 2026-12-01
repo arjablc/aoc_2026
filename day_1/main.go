@@ -44,15 +44,18 @@ func memInput() []string {
 }
 
 func main() {
-
 	file, err := os.Open("input.txt")
-
 	if err != nil {
 		os.Exit(1)
 	}
 	defer file.Close()
-
 	scanner := bufio.NewScanner(file)
+
+	unoptimized(*scanner)
+
+}
+
+func unoptimized(scanner bufio.Scanner) {
 
 	foundHash := make(map[int]int)
 	for scanner.Scan() {
@@ -78,6 +81,7 @@ func main() {
 	}
 
 	slices.SortFunc(entries, func(a, b Entry) int {
+		// Change the ordering based on highest 3 or lowest 3
 		return cmp.Compare(b.Value, a.Value)
 	})
 	highest := entries[len(entries)-3:]
