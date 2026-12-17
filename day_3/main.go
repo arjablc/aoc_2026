@@ -21,14 +21,14 @@ func main() {
 	scanner := bufio.NewScanner(file)
 	lines := parseFile(*scanner)
 
-	treePoints := make(map[Point]struct{})
+	treePoints := make(map[Point]bool)
 
 	// Take the coordinates of the trees only
 	for i := 0; i < len(lines); i++ {
 		for j := 0; j < len(lines[i]); j++ {
 			if lines[i][j] == '#' {
 				point := Point{i, j}
-				treePoints[point] = struct{}{}
+				treePoints[point] = true
 			}
 		}
 	}
@@ -38,7 +38,7 @@ func main() {
 
 }
 
-func partTwo(treePoints map[Point]struct{}) int {
+func partTwo(treePoints map[Point]bool) int {
 	sqCounter := 0
 
 	for a := range treePoints {
@@ -58,10 +58,9 @@ func partTwo(treePoints map[Point]struct{}) int {
 			c := Point{x: a.x - dy, y: a.y + dx}
 			d := Point{x: b.x - dy, y: b.y + dx}
 
-			if _, exists := treePoints[c]; exists {
-				if _, exists := treePoints[d]; exists {
-					sqCounter++
-				}
+			if treePoints[c] && treePoints[d] {
+				sqCounter++
+
 			}
 
 		}
@@ -70,7 +69,7 @@ func partTwo(treePoints map[Point]struct{}) int {
 
 }
 
-func partOne(gridLen int, treePoints map[Point]struct{}) int {
+func partOne(gridLen int, treePoints map[Point]bool) int {
 	squareCounter := 0
 	for point := range treePoints {
 		// for every length of side of a potential square
@@ -87,12 +86,12 @@ func partOne(gridLen int, treePoints map[Point]struct{}) int {
 
 }
 
-func isSquare(point Point, distance int, lookup map[Point]struct{}) bool {
+func isSquare(point Point, distance int, lookup map[Point]bool) bool {
 
 	// check bottom left corner
-	_, botLeft := lookup[Point{x: point.x + distance, y: point.y}]
-	_, topRight := lookup[Point{x: point.x, y: point.y + distance}]
-	_, botRight := lookup[Point{x: point.x + distance, y: point.y + distance}]
+	botLeft := lookup[Point{x: point.x + distance, y: point.y}]
+	topRight := lookup[Point{x: point.x, y: point.y + distance}]
+	botRight := lookup[Point{x: point.x + distance, y: point.y + distance}]
 	return botLeft && botRight && topRight
 
 }
